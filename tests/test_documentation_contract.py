@@ -71,6 +71,7 @@ def test_readme_is_self_contained_and_documents_public_workflow_boundaries() -> 
         "BrainVLM-Midline is one internal Diagnostic Sub-Agent model",
         "modified training and inference source",
         "does not call another source checkout",
+        "No BrainVLM or MiniGPT-4 source checkout is required",
         "30 selected 2D MRI slices",
         "No diagnostic labels or results are bundled",
         "midline-predict-tumor",
@@ -80,6 +81,8 @@ def test_readme_is_self_contained_and_documents_public_workflow_boundaries() -> 
         "midline-train-brainvlm",
         "midline-run",
         "midline_agent.survival",
+        "No pretrained Survival checkpoint is required or loaded",
+        "Patient-level imaging features and survival outcomes are not distributed",
         "EvidenceProvider",
         "outside the Git checkout",
         "official OpenAI Responses API",
@@ -91,6 +94,8 @@ def test_readme_is_self_contained_and_documents_public_workflow_boundaries() -> 
     assert "BRAINVLM" + "_SOURCE" not in readme
     assert "PACKAGE.MODULE:FACTORY" not in readme
     assert "The reference labels for BT0156" not in readme
+    assert "Fitted models and patient-level training data" not in readme
+    assert "fitted-model locations" not in readme
     assert "/secure/" not in readme
 
 
@@ -171,12 +176,12 @@ def test_brainvlm_runtime_documentation_records_assets_schema_and_scope() -> Non
 
 
 def test_obsolete_external_checkout_documents_are_absent() -> None:
-    obsolete = (
-        "docs/external-brainvlm-adapter.md",
-        "docs/superpowers/specs/2026-11-27-checkpoint-inference-design.md",
-        "docs/superpowers/plans/2026-11-27-checkpoint-inference.md",
-    )
+    obsolete = ("docs/external-brainvlm-adapter.md",)
     assert all(not (PROJECT_ROOT / path).exists() for path in obsolete)
+
+
+def test_internal_development_plans_are_not_published() -> None:
+    assert not (PROJECT_ROOT / "docs" / "superpowers").exists()
 
 
 def test_notices_and_licenses_record_precise_upstream_attribution() -> None:
@@ -281,8 +286,6 @@ def test_public_documentation_does_not_publish_private_server_paths() -> None:
         PROJECT_ROOT / "THIRD_PARTY_NOTICES.md",
         PROJECT_ROOT / "docs/brainvlm-midline.md",
         PROJECT_ROOT / "docs/treatment-providers.md",
-        PROJECT_ROOT / "docs/superpowers/plans/2026-11-27-treatment-private-evidence.md",
-        PROJECT_ROOT / "docs/superpowers/specs/2026-11-27-treatment-private-evidence-design.md",
     )
     forbidden = ("/secure/", "/userhome/", "/home/", "C:\\Users\\")
     for path in documents:

@@ -173,11 +173,6 @@ POLICY_CONTENT_PATHS = (
     "scripts/release_audit.py",
     "tests/test_release_audit.py",
 )
-APPROVED_PROHIBITION_PATHS = (
-    "docs/superpowers/plans/2026-11-27-self-contained-brainvlm-midline.md",
-    "docs/superpowers/specs/2026-11-27-self-contained-brainvlm-midline-design.md",
-)
-APPROVED_DESIGN_PATH = APPROVED_PROHIBITION_PATHS[1]
 APPROVED_PROVENANCE_PATH = "docs/provenance/brainvlm-midline-sources.md"
 REMOVED_ENVIRONMENT_NAMES = (
     "PYTHON" + "PATH",
@@ -205,19 +200,6 @@ TEXT_INTERFACE_SUFFIXES = {
 }
 SHELL_SUFFIXES = {".bash", ".sbatch", ".sh"}
 LEGACY_RUNTIME_ROOT = "mini" + "gpt4"
-PROHIBITION_MARKERS = (
-    "do not",
-    "does not",
-    "forbid",
-    "must not",
-    "neither",
-    "no executable",
-    "not accept",
-    "not committed",
-    "reject",
-    "unset",
-    "without",
-)
 PUBLIC_TEST_IMAGE_DIRECTORY = Path("test_data/utsw_glioma_bt0156/images")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 NON_LITERAL = object()
@@ -1131,41 +1113,6 @@ def _is_root_test_path(path: Path, root: Path | None) -> bool:
     return bool(relative.parts) and relative.parts[0] == "tests"
 
 
-def _line_has_prohibition_marker(line: str) -> bool:
-    lowered = line.lower()
-    return any(marker in lowered for marker in PROHIBITION_MARKERS)
-
-
-def _is_explicit_prohibition_line(lines: list[str], line_number: int) -> bool:
-    line = lines[line_number]
-    if _line_has_prohibition_marker(line):
-        return True
-    if line.startswith((" ", "\t")) and line_number > 0:
-        if _line_has_prohibition_marker(lines[line_number - 1]) and not _is_imperative_legacy_instruction(line):
-            return True
-    if not line.lstrip().startswith(("- ", "* ")):
-        return False
-    previous = line_number - 1
-    while previous >= 0:
-        stripped = lines[previous].strip().lower()
-        if not stripped or stripped.startswith(("- ", "* ")):
-            previous -= 1
-            continue
-        return stripped == "the repository must not:"
-    return False
-
-
-def _is_approved_prohibition_line(
-    path: Path,
-    lines: list[str],
-    line_number: int,
-    root: Path | None,
-) -> bool:
-    if not any(_matches_release_path(path, item, root) for item in APPROVED_PROHIBITION_PATHS):
-        return False
-    return _is_explicit_prohibition_line(lines, line_number)
-
-
 def _has_legacy_runtime_path(line: str) -> bool:
     return re.search(rf"\b{re.escape(LEGACY_RUNTIME_ROOT)}/", line, re.IGNORECASE) is not None
 
@@ -1200,19 +1147,15 @@ def _text_policy_codes(path: Path, content: str, root: Path | None) -> set[str]:
 
     codes: set[str] = set()
     lines = content.splitlines()
-    for line_number, line in enumerate(lines):
+    for line in lines:
         has_removed_interface = any(name in line for name in REMOVED_ENVIRONMENT_NAMES) or any(
             option in line for option in REMOVED_CLI_OPTIONS
         )
-        if has_removed_interface and not _is_approved_prohibition_line(
-            path, lines, line_number, root
-        ):
+        if has_removed_interface:
             codes.add("removed-source-interface")
 
         if _has_legacy_runtime_path(line):
-            is_approved_reference = _matches_release_path(
-                path, APPROVED_PROVENANCE_PATH, root
-            ) or _matches_release_path(path, APPROVED_DESIGN_PATH, root)
+            is_approved_reference = _matches_release_path(path, APPROVED_PROVENANCE_PATH, root)
             if not is_approved_reference or _is_imperative_legacy_instruction(line):
                 codes.add("external-runtime-import")
 
@@ -1226,7 +1169,7 @@ def _has_private_path(path: Path, content: str, root: Path | None) -> bool:
     if path.name == ".gitignore":
         return False
     lines = content.splitlines()
-    for line_number, line in enumerate(lines):
+    for line in lines:
         if line.lstrip().startswith("#!"):
             continue
         without_urls = URL_PATTERN.sub("", line)
@@ -1243,8 +1186,6 @@ def _has_private_path(path: Path, content: str, root: Path | None) -> bool:
                 candidate == prefix.rstrip("/") or candidate.startswith(prefix)
                 for prefix in TEST_FIXTURE_POSIX_PREFIXES
             ):
-                continue
-            if _is_approved_prohibition_line(path, lines, line_number, root):
                 continue
             return True
     return False

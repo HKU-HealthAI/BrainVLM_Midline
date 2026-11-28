@@ -10,10 +10,6 @@ configs/brainvlm_who.example.yaml
 docs/brainvlm-midline.md
 docs/data-schema.md
 docs/provenance/brainvlm-midline-sources.md
-docs/superpowers/plans/2026-11-27-self-contained-brainvlm-midline.md
-docs/superpowers/plans/2026-11-27-treatment-private-evidence.md
-docs/superpowers/specs/2026-11-27-self-contained-brainvlm-midline-design.md
-docs/superpowers/specs/2026-11-27-treatment-private-evidence-design.md
 docs/survival-agent.md
 docs/treatment-providers.md
 licenses/Apache-2.0.txt
