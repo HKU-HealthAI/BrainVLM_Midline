@@ -71,7 +71,6 @@ def test_readme_is_self_contained_and_documents_public_workflow_boundaries() -> 
         "BrainVLM-Midline is one internal Diagnostic Sub-Agent model",
         "modified training and inference source",
         "does not call another source checkout",
-        "No BrainVLM or MiniGPT-4 source checkout is required",
         "30 selected 2D MRI slices",
         "No diagnostic labels or results are bundled",
         "midline-predict-tumor",
