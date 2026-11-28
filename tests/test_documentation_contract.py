@@ -176,12 +176,12 @@ def test_brainvlm_runtime_documentation_records_assets_schema_and_scope() -> Non
 
 
 def test_obsolete_external_checkout_documents_are_absent() -> None:
-    obsolete = (
-        "docs/external-brainvlm-adapter.md",
-        "docs/superpowers/specs/2026-11-27-checkpoint-inference-design.md",
-        "docs/superpowers/plans/2026-11-27-checkpoint-inference.md",
-    )
+    obsolete = ("docs/external-brainvlm-adapter.md",)
     assert all(not (PROJECT_ROOT / path).exists() for path in obsolete)
+
+
+def test_internal_development_plans_are_not_published() -> None:
+    assert not (PROJECT_ROOT / "docs" / "superpowers").exists()
 
 
 def test_notices_and_licenses_record_precise_upstream_attribution() -> None:
@@ -286,8 +286,6 @@ def test_public_documentation_does_not_publish_private_server_paths() -> None:
         PROJECT_ROOT / "THIRD_PARTY_NOTICES.md",
         PROJECT_ROOT / "docs/brainvlm-midline.md",
         PROJECT_ROOT / "docs/treatment-providers.md",
-        PROJECT_ROOT / "docs/superpowers/plans/2026-11-27-treatment-private-evidence.md",
-        PROJECT_ROOT / "docs/superpowers/specs/2026-11-27-treatment-private-evidence-design.md",
     )
     forbidden = ("/secure/", "/userhome/", "/home/", "C:\\Users\\")
     for path in documents:
