@@ -55,8 +55,7 @@ host instead of assuming one CUDA package index works everywhere.
 Prepare Llama 3.1-8B Instruct and BiomedCLIP as the language and vision
 backbones required by the internal BrainVLM-Midline implementation. Llama
 access is subject to Meta's license and model terms. BiomedCLIP access is
-subject to its model card and applicable terms. No BrainVLM or MiniGPT-4
-source checkout is required.
+subject to its model card and applicable terms.
 
 | Asset | Role | Location |
 | --- | --- | --- |
